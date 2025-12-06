@@ -1,0 +1,41 @@
+model:
+  path: "./models/qwen2-0.5b-instruct-q4_k_m.gguf"
+  name: "Qwen2 0.5B Q4_K_M"
+  architecture:
+    type: dense
+    params_b: 0.5
+  quantization: Q4_K_M
+  context_length: 32768
+
+scenarios:
+  - name: "chat_short"
+    prompt_tokens: 128
+    generate_tokens: 256
+    use_case: chat
+
+  - name: "chat_medium"
+    prompt_tokens: 512
+    generate_tokens: 512
+    use_case: chat
+
+  - name: "rag_small"
+    prompt_tokens: 2048
+    generate_tokens: 256
+    use_case: rag
+
+hardware:
+  backend:
+    type: cuda
+    device_id: 0
+  cpu_threads: 4
+  gpu_layers: 24
+
+warmup:
+  enabled: true
+  iterations: 3
+  tokens: 128
+
+monitoring:
+  sample_interval_ms: 100
+  enable_thermal: true
+  enable_power: true

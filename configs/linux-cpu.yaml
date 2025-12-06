@@ -1,0 +1,40 @@
+model:
+  path: "./models/qwen2-0.5b-instruct-q4_k_m.gguf"
+  name: "Qwen2 0.5B Q4_K_M"
+  architecture:
+    type: dense
+    params_b: 0.5
+  quantization: Q4_K_M
+  context_length: 8192
+
+scenarios:
+  - name: "chat_short"
+    prompt_tokens: 64
+    generate_tokens: 128
+    use_case: chat
+
+  - name: "chat_medium"
+    prompt_tokens: 256
+    generate_tokens: 256
+    use_case: chat
+
+  - name: "completion_small"
+    prompt_tokens: 128
+    generate_tokens: 512
+    use_case: completion
+
+hardware:
+  backend:
+    type: cpu
+  cpu_threads: 4
+  gpu_layers: 0
+
+warmup:
+  enabled: true
+  iterations: 2
+  tokens: 64
+
+monitoring:
+  sample_interval_ms: 200
+  enable_thermal: true
+  enable_power: false

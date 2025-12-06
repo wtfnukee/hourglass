@@ -1,0 +1,70 @@
+model:
+  path: "./models/qwen2-0.5b-instruct-q4_k_m.gguf"
+  name: "Qwen2 0.5B Q4_K_M"
+  architecture:
+    type: dense
+    params_b: 0.5
+  quantization: Q4_K_M
+  context_length: 32768
+
+scenarios:
+  - name: "128_in_1024_out"
+    prompt_tokens: 128
+    generate_tokens: 1024
+    use_case: chat
+
+  - name: "256_in_2048_out"
+    prompt_tokens: 256
+    generate_tokens: 2048
+    use_case: completion
+
+  - name: "512_in_512_out"
+    prompt_tokens: 512
+    generate_tokens: 512
+    use_case: chat
+
+  - name: "512_in_4096_out"
+    prompt_tokens: 512
+    generate_tokens: 4096
+    use_case: completion
+
+  - name: "1024_in_128_out"
+    prompt_tokens: 1024
+    generate_tokens: 128
+    use_case: rag
+
+  - name: "1024_in_1024_out"
+    prompt_tokens: 1024
+    generate_tokens: 1024
+    use_case: chat
+
+  - name: "2048_in_256_out"
+    prompt_tokens: 2048
+    generate_tokens: 256
+    use_case: rag
+
+  - name: "2048_in_2048_out"
+    prompt_tokens: 2048
+    generate_tokens: 2048
+    use_case: long_context
+
+  - name: "4096_in_512_out"
+    prompt_tokens: 4096
+    generate_tokens: 512
+    use_case: rag
+
+hardware:
+  backend:
+    type: metal
+  cpu_threads: 8
+  gpu_layers: 99 # Offload all layers to Metal
+
+warmup:
+  enabled: true
+  iterations: 3
+  tokens: 128
+
+monitoring:
+  sample_interval_ms: 100
+  enable_thermal: true
+  enable_power: false # Requires sudo on macOS
