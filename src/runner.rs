@@ -243,24 +243,15 @@ impl LlamaRunner {
             let mut itl_samples = Vec::new();
 
             for i in 0..scenario.generate_tokens {
-                let token_start = Instant::now();
-
                 // Get logits and sample using greedy sampling
                 let candidates = context.candidates();
                 let mut candidates_p = LlamaTokenDataArray::from_iter(candidates, false);
                 let new_token = candidates_p.sample_token_greedy();
 
-                // Check for EOS
-                if state.model.is_eog_token(new_token) {
-                    tracing::debug!("EOS token generated at position {}", i);
-                    break;
-                }
-
                 generated_tokens.push(new_token);
 
-                let token_duration = token_start.elapsed();
-                let itl_ms = token_duration.as_secs_f64() * 1000.0;
-                itl_samples.push(itl_ms);
+                // Start timing BEFORE decode (this is the actual generation work)
+                let token_start = Instant::now();
 
                 // Prepare for next token
                 batch.clear();
@@ -268,9 +259,15 @@ impl LlamaRunner {
                     .add(new_token, (prompt_tokens + i) as i32, &[0], true)
                     .map_err(|e| HourglassError::Inference(format!("Batch add failed: {}", e)))?;
 
+                // Decode to compute logits for next token (this is the expensive operation)
                 context.decode(&mut batch).map_err(|e| {
                     HourglassError::Inference(format!("Token decode failed: {}", e))
                 })?;
+
+                // Measure time AFTER decode completes
+                let token_duration = token_start.elapsed();
+                let itl_ms = token_duration.as_secs_f64() * 1000.0;
+                itl_samples.push(itl_ms);
             }
 
             let total_time = start_time.elapsed();
